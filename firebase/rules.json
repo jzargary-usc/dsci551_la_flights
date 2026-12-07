@@ -1,0 +1,16 @@
+{
+  "rules": {
+    ".read": "now < 1798761600000",
+    ".write": "now < 1798761600000",
+    "daily_summary": {
+      "$airport": {
+        ".indexOn": ["on_time_pct", "avg_dep_delay", "cancelled"]
+      }
+    },
+    "flights": {
+      "$date": {
+        ".indexOn": ["dep_delay_min", "origin", "carrier_code"]
+      }
+    }
+  }
+}

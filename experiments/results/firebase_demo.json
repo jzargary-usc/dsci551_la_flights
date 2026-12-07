@@ -1,0 +1,354 @@
+[
+ {
+  "operation": "1. BUR daily summaries for Feb 1-10, 2024 (range on the key)",
+  "firebase_request": "/daily_summary/BUR.json?orderBy=\"$key\"&startAt=\"2024-02-01\"&endAt=\"2024-02-10\"",
+  "firebase_ms": 139.2,
+  "firebase_result": [
+   [
+    "2024-02-01",
+    80.6,
+    43.8
+   ],
+   [
+    "2024-02-02",
+    75.6,
+    0.1
+   ],
+   [
+    "2024-02-03",
+    71.4,
+    0.5
+   ],
+   [
+    "2024-02-04",
+    62.0,
+    90.7
+   ],
+   [
+    "2024-02-05",
+    47.1,
+    71.4
+   ],
+   [
+    "2024-02-06",
+    86.8,
+    19.8
+   ],
+   [
+    "2024-02-07",
+    88.2,
+    7.9
+   ],
+   [
+    "2024-02-08",
+    82.3,
+    0.0
+   ],
+   [
+    "2024-02-09",
+    85.9,
+    0.0
+   ],
+   [
+    "2024-02-10",
+    91.1,
+    0.0
+   ]
+  ],
+  "mysql_sql": "SELECT flight_date, ROUND(100 * AVG(dep_delay_min < 15), 1) FROM flight WHERE origin_code = 'BUR' AND cancelled = 0 AND flight_date BETWEEN %s AND %s GROUP BY flight_date",
+  "mysql_ms": 2.3,
+  "mysql_result": [
+   [
+    "2024-02-01",
+    80.6
+   ],
+   [
+    "2024-02-02",
+    75.6
+   ],
+   [
+    "2024-02-03",
+    71.4
+   ],
+   [
+    "2024-02-04",
+    62.0
+   ],
+   [
+    "2024-02-05",
+    47.1
+   ],
+   [
+    "2024-02-06",
+    86.8
+   ],
+   [
+    "2024-02-07",
+    88.2
+   ],
+   [
+    "2024-02-08",
+    82.3
+   ],
+   [
+    "2024-02-09",
+    85.9
+   ],
+   [
+    "2024-02-10",
+    91.1
+   ]
+  ],
+  "note": "Keys are YYYY-MM-DD strings, so string order = date order. MySQL computes the aggregate at query time; Firebase returns precomputed values."
+ },
+ {
+  "operation": "2. LAX's 10 worst days by on-time % (orderBy a child + limitToFirst)",
+  "firebase_request": "/daily_summary/LAX.json?orderBy=\"on_time_pct\"&limitToFirst=10",
+  "firebase_ms": 1118.2,
+  "firebase_result": [
+   [
+    "2023-02-25",
+    40.8,
+    40.8,
+    76.3
+   ],
+   [
+    "2023-02-24",
+    44.7,
+    24.8,
+    72.0
+   ],
+   [
+    "2024-07-19",
+    47.7,
+    0.0,
+    43.9
+   ],
+   [
+    "2024-02-04",
+    54.8,
+    41.9,
+    59.0
+   ],
+   [
+    "2023-01-11",
+    55.6,
+    0.0,
+    18.0
+   ],
+   [
+    "2025-12-20",
+    57.7,
+    0.0,
+    22.3
+   ],
+   [
+    "2023-01-03",
+    58.4,
+    12.1,
+    41.8
+   ],
+   [
+    "2025-02-13",
+    58.9,
+    33.6,
+    59.4
+   ],
+   [
+    "2025-12-24",
+    58.9,
+    58.5,
+    65.9
+   ],
+   [
+    "2025-12-26",
+    59.5,
+    41.5,
+    23.8
+   ]
+  ],
+  "mysql_sql": "SELECT flight_date, ROUND(100 * AVG(dep_delay_min < 15), 1) AS pct FROM flight WHERE origin_code = 'LAX' AND cancelled = 0 GROUP BY flight_date ORDER BY pct LIMIT 10",
+  "mysql_ms": 1733.1,
+  "mysql_result": [
+   [
+    "2023-02-25",
+    40.8
+   ],
+   [
+    "2023-02-24",
+    44.7
+   ],
+   [
+    "2024-07-19",
+    47.7
+   ],
+   [
+    "2024-02-04",
+    54.8
+   ],
+   [
+    "2023-01-11",
+    55.6
+   ],
+   [
+    "2025-12-20",
+    57.7
+   ],
+   [
+    "2023-01-03",
+    58.4
+   ],
+   [
+    "2025-02-13",
+    58.9
+   ],
+   [
+    "2025-12-24",
+    58.9
+   ],
+   [
+    "2025-12-26",
+    59.5
+   ]
+  ],
+  "note": "Needs .indexOn on on_time_pct. The JSON object that comes back is unordered, so Python re-sorts the 10 results."
+ },
+ {
+  "operation": "3. Flights on Feb 4, 2024 that departed 60+ minutes late (orderBy + startAt)",
+  "firebase_request": "/flights/2024-02-04.json?orderBy=\"dep_delay_min\"&startAt=60",
+  "firebase_ms": 242.9,
+  "firebase_result": {
+   "count": 249,
+   "sample": [
+    [
+     "WN3956_LGB",
+     "LGB",
+     "LAS",
+     101
+    ],
+    [
+     "AA2597_DFW",
+     "DFW",
+     "BUR",
+     654
+    ],
+    [
+     "AA539_LAX",
+     "LAX",
+     "AUS",
+     185
+    ],
+    [
+     "DL351_LIH",
+     "LIH",
+     "LAX",
+     1155
+    ],
+    [
+     "WN655_LAS",
+     "LAS",
+     "SNA",
+     67
+    ]
+   ]
+  },
+  "mysql_sql": "SELECT COUNT(*) FROM flight WHERE flight_date = '2024-02-04' AND dep_delay_min >= 60",
+  "mysql_ms": 2.6,
+  "mysql_result": 249,
+  "note": "Same count in both systems. Firebase can filter on one child field per query."
+ },
+ {
+  "operation": "4. BUR flights delayed 60+ min while raining, Feb 2024 (multi-condition)",
+  "firebase_request": "29 x /flights/<day>.json?orderBy=\"origin\"&equalTo=\"BUR\"  + Python filtering",
+  "firebase_ms": 4521.4,
+  "firebase_result": {
+   "count": 47,
+   "sample": [
+    [
+     "2024-02-01",
+     "WN432_BUR",
+     151,
+     0.5
+    ],
+    [
+     "2024-02-04",
+     "WN999_BUR",
+     64,
+     10.3
+    ],
+    [
+     "2024-02-04",
+     "WN2330_BUR",
+     65,
+     2.9
+    ],
+    [
+     "2024-02-04",
+     "WN3019_BUR",
+     250,
+     4.0
+    ],
+    [
+     "2024-02-04",
+     "WN647_BUR",
+     99,
+     1.3
+    ]
+   ]
+  },
+  "mysql_sql": "SELECT f.flight_date, f.carrier_code, f.flight_number, f.dep_delay_min, w.precip_mm\nFROM flight f JOIN weather_hour w\n  ON w.airport_code = f.origin_code AND w.obs_time = f.sched_dep - INTERVAL MINUTE(f.sched_dep) MINUTE\nWHERE f.origin_code = 'BUR' AND f.flight_date BETWEEN '2024-02-01' AND '2024-02-29'\n  AND f.dep_delay_min >= 60 AND w.precip_mm > 0",
+  "mysql_ms": 5.3,
+  "mysql_result": 47,
+  "note": "Firebase needs one request per day plus client-side filtering; MySQL answers in one declarative query with a join."
+ },
+ {
+  "operation": "5. Keys compare as strings",
+  "firebase_request": "/flights/2024-02-01.json?orderBy=\"$key\"&startAt=\"WN1\"&endAt=\"WN2~\"&limitToFirst=12",
+  "firebase_ms": 133.9,
+  "firebase_result": [
+   "WN1005_LGB",
+   "WN1006_LAX",
+   "WN1009_LAX",
+   "WN1011_ONT",
+   "WN1029_SMF",
+   "WN1031_LAX",
+   "WN1031_MSY",
+   "WN103_LGB",
+   "WN103_SMF",
+   "WN1040_ABQ",
+   "WN1044_MDW",
+   "WN1045_ELP"
+  ],
+  "mysql_sql": null,
+  "mysql_ms": null,
+  "mysql_result": null,
+  "note": "Flight numbers inside keys sort as text: WN1003 comes before WN2, unlike a SMALLINT column in MySQL. Date keys only work because they are zero-padded YYYY-MM-DD."
+ },
+ {
+  "operation": "6. orderBy a child that has NO .indexOn rule",
+  "firebase_request": "/daily_summary/LAX.json?orderBy=\"max_gust_kmh\"&limitToLast=5",
+  "firebase_ms": 131.0,
+  "firebase_result": {
+   "status": 400,
+   "body": "{\n  \"error\" : \"Index not defined, add \\\".indexOn\\\": \\\"max_gust_kmh\\\", for path \\\"/daily_summary/LAX\\\", to the rules\"\n}\n"
+  },
+  "mysql_sql": null,
+  "mysql_ms": null,
+  "mysql_result": null,
+  "note": "The REST API rejects ordering by an unindexed child; in MySQL any column can be sorted (the index only changes the speed)."
+ },
+ {
+  "operation": "7. Rename a carrier (denormalized copies)",
+  "firebase_request": "29 queries to find copies + 1 multi-path PATCH of 465 paths",
+  "firebase_ms": 4754.0,
+  "firebase_result": {
+   "copies_updated": 465
+  },
+  "mysql_sql": "UPDATE carrier SET carrier_name = ... WHERE carrier_code = 'HA'  (rolled back)",
+  "mysql_ms": 0.4,
+  "mysql_result": {
+   "rows_updated": 1
+  },
+  "note": "Denormalization makes reads join-free but turns one update into hundreds. (Changes were reverted afterwards.)"
+ }
+]
