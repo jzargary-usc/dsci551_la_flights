@@ -1,0 +1,102 @@
+Creating flight_lab (copy of flight with only a primary key)...
+E1: Selectivity and composite-index column order (Q1/Q4)
+  design: no index
+    no index | LGB
+    no index | LAX
+  design: INDEX(origin_code)
+    INDEX(origin_code) | LGB
+    INDEX(origin_code) | LAX
+  design: INDEX(flight_date)
+    INDEX(flight_date) | LGB
+    INDEX(flight_date) | LAX
+  design: INDEX(origin_code, flight_date)
+    INDEX(origin_code, flight_date) | LGB
+    INDEX(origin_code, flight_date) | LAX
+  design: INDEX(flight_date, origin_code)
+    INDEX(flight_date, origin_code) | LGB
+    INDEX(flight_date, origin_code) | LAX
+  design: INDEX(origin_code) forced for LAX
+    INDEX(origin_code) FORCED | LGB
+    INDEX(origin_code) FORCED | LAX
+    INDEX(origin_code) IGNORED | LGB
+    INDEX(origin_code) IGNORED | LAX
+E2: Histogram statistics on origin_code
+    no histogram | LGB
+    no histogram | LAX
+    histogram on origin_code | LGB
+    histogram on origin_code | LAX
+    join | histogram on origin_code
+    join | no histogram
+E3: Covering index for Q2
+  design: no index
+    no index | LAX->SFO
+    no index | BUR->LAS
+  design: INDEX(origin_code, dest_code)
+    INDEX(origin_code, dest_code) | LAX->SFO
+    INDEX(origin_code, dest_code) | BUR->LAS
+  design: covering INDEX(origin_code, dest_code, carrier_code, arr_delay_min)
+    covering INDEX(origin_code, dest_code, carrier_code, arr_delay_min) | LAX->SFO
+    covering INDEX(origin_code, dest_code, carrier_code, arr_delay_min) | BUR->LAS
+E4: ORDER BY ... LIMIT: filesort vs. index order (Q4)
+  design: no index
+    no index | LGB
+    no index | LAX
+  design: INDEX(origin_code, flight_date)
+    INDEX(origin_code, flight_date) | LGB
+    INDEX(origin_code, flight_date) | LAX
+  design: INDEX(origin_code, arr_delay_min)
+    INDEX(origin_code, arr_delay_min) | LGB
+    INDEX(origin_code, arr_delay_min) | LAX
+  design: both indexes
+    both indexes | LGB
+    both indexes | LAX
+E5: External merge sort and sort_buffer_size
+    sort_buffer_size = 32 KB
+    sort_buffer_size = 256 KB (default)
+    sort_buffer_size = 2 MB
+    sort_buffer_size = 64 MB
+E6: GROUP BY: temporary table vs. index order
+  design: no index
+    no index | GROUP BY carrier (avg dep delay)
+    no index | GROUP BY origin, MAX(arr delay)
+  design: INDEX(carrier_code, dep_delay_min) + INDEX(origin_code, arr_delay_min)
+    INDEX(carrier_code, dep_delay_min) + INDEX(origin_code, arr_delay_min) | GROUP BY carrier (avg dep delay)
+    INDEX(carrier_code, dep_delay_min) + INDEX(origin_code, arr_delay_min) | GROUP BY origin, MAX(arr delay)
+E7: Join algorithms: index nested-loop vs. hash join (Q5)
+    weather_hour PK (index nested-loop)
+    weather_lab, no index (hash join)
+    weather_hour PK, hash join forced (NO_BNL off / NO_INDEX)
+E8: Sargable join keys and the generated column sched_dep_hour
+  design: INDEX(origin_code, sched_dep)
+    INDEX(origin_code, sched_dep) | function on sched_dep in join
+    INDEX(origin_code, sched_dep) | sargable range rewrite
+  design: INDEX(origin_code, sched_dep_hour) on generated column
+    INDEX(origin_code, sched_dep_hour) | generated column in join
+    INDEX(origin_code, sched_dep_hour) | original function expression in join
+    INDEX(origin_code, sched_dep_hour) + precip histogram | generated column in join
+    INDEX(origin_code, sched_dep_hour) + precip histogram | original function expression in join
+  design: INDEX(origin_code, sched_dep) + precip histogram
+    INDEX(origin_code, sched_dep) + precip histogram | function on sched_dep in join
+    INDEX(origin_code, sched_dep) + precip histogram | sargable range rewrite
+E9: Join order and predicate selectivity (Q6/Q9)
+    Q9 | 3 years
+    Q9 | one week
+    Q9 | 3 years, only Embraer models
+    Q6 | weather_min > 0, 3 years
+    Q6 | weather_min > 300, 3 years
+    Q6 | weather_min > 0, one week
+E10: Self-join vs. window function (Q8)
+  design: no index
+    no index | self-join + NOT EXISTS | Jan 2024
+    no index | LAG window function | Jan 2024
+  design: INDEX(tail_number)
+    INDEX(tail_number) | self-join + NOT EXISTS | Jan 2024
+    INDEX(tail_number) | LAG window function | Jan 2024
+  design: INDEX(tail_number, sched_dep)
+    INDEX(tail_number, sched_dep) | self-join + NOT EXISTS | Jan 2024
+    INDEX(tail_number, sched_dep) | LAG window function | Jan 2024
+E11: Point lookup (Q10)
+    flight_lab (no secondary index)
+    flight (UNIQUE natural key)
+E12: B+ tree size and height
+Saved /home/johnz/USC/DSCI551/Project/experiments/results/results.json
