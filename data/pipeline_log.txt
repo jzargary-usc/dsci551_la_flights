@@ -1,0 +1,39 @@
+=== Full pipeline run, 2026-11-24 (output copied from the actual run) ===
+
+$ python scripts/01_download_bts.py
+All 36 months downloaded.
+
+$ python scripts/02_download_weather.py
+(60 requests: 5 airports x 12 quarters, 2,160-2,208 hours each)
+
+$ python scripts/03_clean.py
+Found 36 monthly BTS files
+Total flights: 1861858, duplicates dropped: 0, overnight arrivals: 101437
+Airport PBI matched by ICAO ident KPBI
+Airports: 127
+Carriers: 12
+Aircraft: 5708 tails, 5401 matched to FAA, 120 models
+Weather rows: 131520
+
+$ python scripts/04_load_mysql.py
+Ran schema.sql
+  airport: 127 rows in 0.0s
+  carrier: 12 rows in 0.0s
+  aircraft_model: 120 rows in 0.0s
+  aircraft: 5,708 rows in 0.2s
+  cancellation_reason: 4 rows in 0.0s
+  flight: 1,861,858 rows in 70.5s
+  delay_cause: 344,702 rows in 7.0s
+  weather_hour: 131,520 rows in 3.3s
+Ran indexes.sql
+  indexes built in 44.9s
+Refreshing optimizer statistics (ANALYZE TABLE)...
+Integrity checks:
+  flights: 1,861,858
+  delay_cause rows: 344,702
+  weather rows: 131,520
+  flights touching no LA airport (should be 0): 0
+  cancelled flights without a code (should be 0): 0
+  LA departures with no matching weather hour (should be 0): 0
+
+real	2m10.593s
